@@ -63,13 +63,48 @@ const robotsDirective = runtimeConfig.public.preventIndexing
   ? 'noindex, nofollow, noarchive'
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 const facebookPhotos = [
-  { image: '/images/fb-temple-trio-day-v30.webp', thumb: '/images/fb-temple-trio-day-v30.webp' },
-  { image: '/images/fb-workshop-craft-row-v30.webp', thumb: '/images/fb-workshop-craft-row-v30.webp' },
-  { image: '/images/fb-night-led-row-v30.webp', thumb: '/images/fb-night-led-row-v30.webp' },
-  { image: '/images/fb-festival-field-v30.webp', thumb: '/images/fb-festival-field-v30.webp' },
-  { image: '/images/hero-led-night-v30.webp', thumb: '/images/hero-led-night-v30.webp' },
-  { image: '/images/catalog-dragon-phoenix-fountain-v21.webp', thumb: '/images/catalog-dragon-phoenix-fountain-v21.webp' },
+  { image: '/images/fb-temple-trio-day-v30.webp', thumb: '/images/thumbs/fb-temple-trio-day-v30.webp', category: 'temple', zhTitle: '蓝天庙前三柱手工彩绘龙香', enTitle: 'Three handmade dragon joss sticks at a Malaysian temple', zhMeta: 'PORT DICKSON · 庙前安香', enMeta: 'PORT DICKSON · TEMPLE' },
+  { image: '/images/hero-led-night-v30.webp', thumb: '/images/thumbs/hero-led-night-v30.webp', category: 'night', zhTitle: '夜间 LED 亮灯＋龙头喷水大龙香', enTitle: 'LED-lit water-spray giant dragon joss sticks at night', zhMeta: '庙庆现场 · 亮灯喷水', enMeta: 'NIGHT FESTIVAL · LED' },
+  { image: '/images/fb-night-led-row-v30.webp', thumb: '/images/thumbs/fb-night-led-row-v30.webp', category: 'night', zhTitle: '夜间庙庆成排亮灯大龙香', enTitle: 'Rows of illuminated dragon joss sticks at night', zhMeta: '庙庆实景 · 夜间灯饰', enMeta: 'NIGHT CEREMONY · ROW' },
+  { image: '/images/fb-festival-field-v30.webp', thumb: '/images/thumbs/fb-festival-field-v30.webp', category: 'temple', zhTitle: '数十柱红身大龙香与红灯笼列阵', enTitle: 'Dozens of red dragon joss sticks under festive lanterns', zhMeta: '森美兰 · 大型庆典', enMeta: 'NEGERI SEMBILAN · FESTIVAL' },
+  { image: '/images/fb-workshop-craft-row-v30.webp', thumb: '/images/thumbs/fb-workshop-craft-row-v30.webp', category: 'craft', zhTitle: '朱湖工坊一排手工彩绘红身龙香', enTitle: 'Handmade red dragon joss sticks in Kampung Chuah workshop', zhMeta: '朱湖工坊 · 手工制作', enMeta: 'KAMPUNG CHUAH · WORKSHOP' },
+  { image: '/images/fb-water-spray-v31.webp', thumb: '/images/thumbs/fb-water-spray-v31.webp', category: 'night', zhTitle: '风调雨顺 · 夜间青龙喷水亮灯香', enTitle: 'Illuminated water-spraying green dragon joss sticks', zhMeta: '夜间主香 · 龙头喷水', enMeta: 'WATER-SPRAY · LED' },
+  { image: '/images/fb-temple-army-v31.webp', thumb: '/images/thumbs/fb-temple-army-v31.webp', category: 'temple', zhTitle: '半山庙宇前几十柱龙香壮观列阵', enTitle: 'Full courtyard array of dragon joss sticks at a hillside temple', zhMeta: '全马庙庆 · 成排上架', enMeta: 'MALAYSIA TEMPLE · ARRAY' },
+  { image: '/images/fb-dragon-heads-v31.webp', thumb: '/images/thumbs/fb-dragon-heads-v31.webp', category: 'temple', zhTitle: '夕阳庙檐下手工彩绘龙头细节', enTitle: 'Close-up of hand-painted dragon heads at golden hour', zhMeta: '细节实拍 · 手工彩绘', enMeta: 'CRAFT DETAIL · PAINTED' },
+  { image: '/images/fb-night-visitor-v31.webp', thumb: '/images/thumbs/fb-night-visitor-v31.webp', category: 'night', zhTitle: '善信仰头拍照见证高身龙香震撼比例', enTitle: 'True towering height of LED dragon joss sticks with visitor scale', zhMeta: '高身比例 · 现场实拍', enMeta: 'TRUE SCALE · NIGHT' },
+  { image: '/images/fb-da-er-bo-ye-v31.webp', thumb: '/images/thumbs/fb-da-er-bo-ye-v31.webp', category: 'craft', zhTitle: '立体彩塑大二伯爷香成品实拍', enTitle: 'Hand-sculpted 3D Da Er Bo Ye ceremonial incense', zhMeta: '神诞订制 · 大二伯爷香', enMeta: 'DA ER BO YE · SCULPTED' },
+  { image: '/images/fb-palm-scale-v31.webp', thumb: '/images/thumbs/fb-palm-scale-v31.webp', category: 'craft', zhTitle: '高低尺数真人对比 · 按场地配比', enTitle: 'Height comparison of dragon joss sticks with person for scale', zhMeta: '尺数参考 · 真人比例', enMeta: 'SIZE SCALE · REFERENCE' },
+  { image: '/images/fb-craftsman-dusk-v31.webp', thumb: '/images/thumbs/fb-craftsman-dusk-v31.webp', category: 'craft', zhTitle: '傍晚师傅爬梯细心检查高身龙香灯饰', enTitle: 'Artisan checking LED wiring on giant dragon joss sticks at dusk', zhMeta: '幕后用心 · 稳妥上架', enMeta: 'BEHIND THE SCENES · INSTALL' },
 ] as const
+
+type PhotoFilter = 'all' | 'night' | 'temple' | 'craft'
+type ProductFilter = 'all' | 'standard' | 'giant' | 'special'
+
+const photoFilter = ref<PhotoFilter>('all')
+const productFilter = ref<ProductFilter>('all')
+
+const getThumbPath = (image: string) => image.replace('/images/', '/images/thumbs/')
+
+const filteredPhotos = computed(() => facebookPhotos
+  .map((photo, originalIndex) => ({ ...photo, originalIndex }))
+  .filter(photo => photoFilter.value === 'all' || photo.category === photoFilter.value))
+
+const upcomingFestivals = [
+  { date: '2027-02-06', zh: '2027 农历新年（丁未年）', en: '2027 Chinese New Year', subZh: '新春头炷香与庙庆龙香开放排期', subEn: 'CNY temple dragon joss stick booking open' },
+  { date: '2027-02-14', zh: '2027 正月初九天公诞（拜天公）', en: '2027 Jade Emperor Birthday (Tian Gong)', subZh: '8尺–24尺拜天公大龙香提早预订', subEn: 'Book 8–24 ft Tian Gong dragon joss sticks early' },
+  { date: '2027-07-27', zh: '2027 关帝圣君千秋宝诞', en: '2027 Guan Di Deity Birthday', subZh: '庙庆神诞手工大龙香与路香订制', subEn: 'Custom temple dragon & roadside incense' },
+  { date: '2027-08-16', zh: '2027 中元普度与大二伯爷诞', en: '2027 Hungry Ghost & Da Er Bo Ye Festival', subZh: '大二伯爷香、桃香与大龙香排期', subEn: 'Da Er Bo Ye, peach & giant dragon incense' },
+  { date: '2027-10-01', zh: '2027 九皇爷诞庆典', en: '2027 Nine Emperor Gods Festival', subZh: '16尺–24尺高身亮灯大龙香提前留期', subEn: 'Reserve 16–24 ft LED dragon joss sticks early' },
+] as const
+
+const nextFestival = computed(() => {
+  const now = new Date()
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const found = upcomingFestivals.find(item => new Date(`${item.date}T00:00:00+08:00`).getTime() >= todayMidnight) ?? upcomingFestivals[0]
+  const target = new Date(`${found.date}T00:00:00+08:00`).getTime()
+  const days = Math.max(0, Math.ceil((target - todayMidnight) / 86400000))
+  return { ...found, days }
+})
 
 const copy = {
   zh: {
@@ -800,10 +835,27 @@ const selectedPhoto = computed(() => (
 ))
 const selectedPhotoAlt = computed(() => (
   standalonePhoto.value?.alt
-    ?? (selectedPhotoIndex.value === null ? '' : t.value.facebook.items[selectedPhotoIndex.value])
+    ?? (selectedPhotoIndex.value === null
+      ? ''
+      : (locale.value === 'zh'
+          ? facebookPhotos[selectedPhotoIndex.value]?.zhTitle
+          : facebookPhotos[selectedPhotoIndex.value]?.enTitle) ?? '')
 ))
 const selectedPhotoMeta = computed(() => standalonePhoto.value?.meta
-  ?? (selectedPhotoIndex.value === null ? '' : t.value.facebook.meta[selectedPhotoIndex.value]))
+  ?? (selectedPhotoIndex.value === null
+    ? ''
+    : (locale.value === 'zh'
+        ? facebookPhotos[selectedPhotoIndex.value]?.zhMeta
+        : facebookPhotos[selectedPhotoIndex.value]?.enMeta) ?? ''))
+
+const filteredProducts = computed(() => t.value.products.items
+  .map((item, originalIndex) => ({ ...item, originalIndex }))
+  .filter((item) => {
+    if (productFilter.value === 'all') return true
+    if (productFilter.value === 'standard') return ['08', '12', '16', '18'].includes(item.no)
+    if (productFilter.value === 'giant') return ['21', '22', '24'].includes(item.no)
+    return !/^\d+$/.test(item.no)
+  }))
 const selectedPhotoPosition = computed(() => standalonePhoto.value
   ? ''
   : t.value.facebook.position
@@ -1310,6 +1362,15 @@ useHead(() => ({
 
         <div class="container hero-layout">
           <div class="hero-copy" data-reveal="hero">
+            <a :href="whatsappUrl" target="_blank" rel="noopener" class="hero-countdown-pill">
+              <span class="pulse-dot" aria-hidden="true" />
+              <strong>
+                {{ locale === 'zh'
+                  ? `距 ${nextFestival.zh} 倒数 ${nextFestival.days} 天`
+                  : `${nextFestival.days} days to ${nextFestival.en}` }}
+              </strong>
+              <small>{{ locale === 'zh' ? nextFestival.subZh : nextFestival.subEn }}</small>
+            </a>
             <p class="hero-kicker">{{ t.hero.kicker }}</p>
             <h1>
               <span>{{ t.hero.title }}</span>
@@ -1415,15 +1476,29 @@ useHead(() => ({
         </div>
 
         <div class="container catalogue-visual-wrap" data-reveal>
-          <div class="catalogue-visual-grid" :aria-label="t.products.pageTitle">
+          <div class="filter-bar" role="tablist" :aria-label="locale === 'zh' ? '筛选香品规格' : 'Filter incense catalogue'">
+            <button type="button" :class="{ 'is-active': productFilter === 'all' }" @click="productFilter = 'all'">
+              {{ locale === 'zh' ? '全部香品 (12)' : 'All Offerings (12)' }}
+            </button>
+            <button type="button" :class="{ 'is-active': productFilter === 'standard' }" @click="productFilter = 'standard'">
+              {{ locale === 'zh' ? '8–18 尺龙香' : '8–18 ft Standard' }}
+            </button>
+            <button type="button" :class="{ 'is-active': productFilter === 'giant' }" @click="productFilter = 'giant'">
+              {{ locale === 'zh' ? '21–24 尺巨型主香' : '21–24 ft Giant' }}
+            </button>
+            <button type="button" :class="{ 'is-active': productFilter === 'special' }" @click="productFilter = 'special'">
+              {{ locale === 'zh' ? '桃香 · 伯爷 · 喷水 · 批发' : 'Peach · Deity · Fountain' }}
+            </button>
+          </div>
+          <TransitionGroup name="card-fade" tag="div" class="catalogue-visual-grid" :aria-label="t.products.pageTitle">
             <article
-              v-for="(item, index) in t.products.items"
+              v-for="item in filteredProducts"
               :key="item.name"
               class="catalogue-visual-card"
             >
-              <button type="button" class="catalogue-visual-trigger" @click="openProduct(index)">
+              <button type="button" class="catalogue-visual-trigger" @click="openProduct(item.originalIndex)">
                 <div class="catalogue-visual-media">
-                  <img :src="item.image" :alt="item.alt" loading="lazy" decoding="async">
+                  <img :src="getThumbPath(item.image)" :alt="item.alt" width="640" height="800" loading="lazy" decoding="async">
                   <span class="catalogue-visual-badge">
                     {{ item.no }}<small v-if="isNumericProductNo(item.no)">{{ locale === 'zh' ? '尺' : 'FT' }}</small>
                   </span>
@@ -1435,7 +1510,7 @@ useHead(() => ({
                 </div>
               </button>
             </article>
-          </div>
+          </TransitionGroup>
         </div>
       </section>
 
@@ -1443,50 +1518,61 @@ useHead(() => ({
         <div class="container">
           <div class="album-heading" data-reveal>
             <div>
-              <p class="eyebrow eyebrow-light">{{ t.facebook.label }}</p>
+              <p class="eyebrow eyebrow-light">{{ t.facebook.label }} · 12 REAL WORKS</p>
               <h2>{{ t.facebook.title }}</h2>
             </div>
-            <div class="album-controls">
-              <button type="button" :aria-label="t.facebook.previous" @click="scrollAlbum(-1)">
-                <ChevronLeft :size="22" />
+            <div class="filter-bar filter-bar-dark" role="tablist" :aria-label="locale === 'zh' ? '筛选实拍相册' : 'Filter gallery photos'">
+              <button type="button" :class="{ 'is-active': photoFilter === 'all' }" @click="photoFilter = 'all'">
+                {{ locale === 'zh' ? '全部实拍 (12)' : 'All (12)' }}
               </button>
-              <button type="button" :aria-label="t.facebook.next" @click="scrollAlbum(1)">
-                <ChevronRight :size="22" />
+              <button type="button" :class="{ 'is-active': photoFilter === 'night' }" @click="photoFilter = 'night'">
+                {{ locale === 'zh' ? '夜间亮灯' : 'Night LED' }}
+              </button>
+              <button type="button" :class="{ 'is-active': photoFilter === 'temple' }" @click="photoFilter = 'temple'">
+                {{ locale === 'zh' ? '庙前大场面' : 'Temples' }}
+              </button>
+              <button type="button" :class="{ 'is-active': photoFilter === 'craft' }" @click="photoFilter = 'craft'">
+                {{ locale === 'zh' ? '工坊与比例' : 'Workshop' }}
               </button>
             </div>
           </div>
-          <div
-            ref="albumTrack"
-            class="facebook-photo-grid"
-            tabindex="0"
+          <TransitionGroup
+            name="card-fade"
+            tag="div"
+            class="facebook-masonry-grid"
             :aria-label="t.facebook.label"
-            @scroll.passive="syncAlbumIndex"
-            @keydown.left.prevent="scrollAlbum(-1)"
-            @keydown.right.prevent="scrollAlbum(1)"
           >
             <figure
-              v-for="(photo, index) in facebookPhotos"
+              v-for="photo in filteredPhotos"
               :key="photo.image"
-              class="facebook-photo"
-              :class="`facebook-photo-${index + 1}`"
+              class="facebook-masonry-card"
             >
               <button
                 type="button"
                 class="album-photo-trigger"
-                :aria-label="`${t.facebook.enlarge}: ${t.facebook.items[index]}`"
-                @click="openPhoto(index)"
-                @focus="preloadAlbumNeighbours(index)"
-                @pointerenter="preloadAlbumNeighbours(index)"
-                @touchstart.passive="preloadAlbumNeighbours(index)"
+                :aria-label="`${t.facebook.enlarge}: ${locale === 'zh' ? photo.zhTitle : photo.enTitle}`"
+                @click="openPhoto(photo.originalIndex)"
+                @pointerenter="preloadAlbumNeighbours(photo.originalIndex)"
               >
-                <img :src="photo.thumb" :alt="t.facebook.items[index]" loading="lazy" decoding="async">
+                <img :src="photo.thumb" :alt="locale === 'zh' ? photo.zhTitle : photo.enTitle" width="640" height="800" loading="lazy" decoding="async">
                 <span class="album-caption">
-                  <small>{{ t.facebook.meta[index] }}</small>
-                  <strong>{{ t.facebook.items[index] }}</strong>
+                  <small>{{ locale === 'zh' ? photo.zhMeta : photo.enMeta }}</small>
+                  <strong>{{ locale === 'zh' ? photo.zhTitle : photo.enTitle }}</strong>
                 </span>
                 <span class="album-zoom" aria-hidden="true"><Maximize2 :size="19" /></span>
               </button>
             </figure>
+          </TransitionGroup>
+
+          <div class="temple-proof-bar" data-reveal>
+            <div class="temple-proof-copy">
+              <small>{{ locale === 'zh' ? '全马真实庙宇安装实录' : 'VERIFIED MALAYSIAN TEMPLE INSTALLATIONS' }}</small>
+              <p>{{ locale === 'zh' ? '森州朱湖龙头宫 · Kuala Lukut 关帝庙 · 三保公宝诞 · 张公圣君宝诞 · Pulau Carey Estate 庙宇' : 'Chuah Long Tou Gong · Kuala Lukut Guan Di Temple · San Bao Gong · Zhang Gong Sheng Jun · Pulau Carey Estate' }}</p>
+            </div>
+            <a href="/temple-projects/" class="button button-light">
+              {{ locale === 'zh' ? '查看完整庙宇案例库' : 'View Temple Projects' }}
+              <ArrowUpRight :size="17" />
+            </a>
           </div>
         </div>
       </section>

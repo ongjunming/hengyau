@@ -1,0 +1,73 @@
+name: Weekly SEO & IndexNow Refresh
+
+on:
+  schedule:
+    # Every Monday at 08:00 MYT (00:00 UTC)
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh sitemap & SEO build verification
+        env:
+          NUXT_TELEMETRY_DISABLED: '1'
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const today = new Date().toISOString().slice(0, 10);
+            fs.writeFileSync("server/utils/seo-freshness.ts", `export const lastSeoRefresh = "${today}"\n`);
+          '
+          npm run build:cloudflare
+          npm run check:seo
+          npm run check:structured-data
+
+      - name: Commit freshness stamp to trigger Cloudflare Pages rebuild
+        run: |
+          git config user.name "hengyau-seo-bot"
+          git config user.email "seo-bot@hengyau.com"
+          git add server/utils/seo-freshness.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(seo): weekly sitemap freshness refresh ($(date +%F))"
+            git push origin main
+          fi
+
+      - name: Ping IndexNow (Bing / ChatGPT Search / Yandex)
+        run: |
+          curl -sS -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{
+              "host": "hengyau.com",
+              "key": "hengyau2026malaysiadragonincenseindexnowkey",
+              "keyLocation": "https://hengyau.com/hengyau-indexnow-key.txt",
+              "urlList": [
+                "https://hengyau.com/",
+                "https://hengyau.com/dragon-joss-stick-manufacturer-malaysia/",
+                "https://hengyau.com/malaysia-dragon-incense/",
+                "https://hengyau.com/24-feet-dragon-joss-stick/",
+                "https://hengyau.com/pengilang-dupa-naga-malaysia/",
+                "https://hengyau.com/temple-projects/",
+                "https://hengyau.com/dragon-incense-size-guide/",
+                "https://hengyau.com/temple-festival-incense-customisation/",
+                "https://hengyau.com/temple-incense-products/",
+                "https://hengyau.com/festival-dragon-incense/",
+                "https://hengyau.com/dragon-incense-price-guide/",
+                "https://hengyau.com/about-heng-yau/"
+              ]
+            }' || true

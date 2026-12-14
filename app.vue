@@ -1555,11 +1555,11 @@ useHead(() => ({
                 @pointerenter="preloadAlbumNeighbours(photo.originalIndex)"
               >
                 <img :src="photo.thumb" :alt="locale === 'zh' ? photo.zhTitle : photo.enTitle" width="640" height="800" loading="lazy" decoding="async">
-                <span class="album-caption">
+                <div class="album-caption">
                   <small>{{ locale === 'zh' ? photo.zhMeta : photo.enMeta }}</small>
                   <strong>{{ locale === 'zh' ? photo.zhTitle : photo.enTitle }}</strong>
-                </span>
-                <span class="album-zoom" aria-hidden="true"><Maximize2 :size="19" /></span>
+                </div>
+                <span class="album-zoom" aria-hidden="true"><Maximize2 :size="18" /></span>
               </button>
             </figure>
           </TransitionGroup>

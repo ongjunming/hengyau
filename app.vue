@@ -856,6 +856,26 @@ const filteredProducts = computed(() => t.value.products.items
     if (productFilter.value === 'giant') return ['21', '22', '24'].includes(item.no)
     return !/^\d+$/.test(item.no)
   }))
+
+const stageProducts = computed(() => filteredProducts.value.map(item => ({
+  originalIndex: item.originalIndex,
+  no: item.no,
+  name: item.name,
+  en: item.en,
+  type: item.type,
+  text: item.text,
+  image: item.image,
+  thumb: getThumbPath(item.image),
+  alt: item.alt,
+})))
+
+const curatedPhotoIndices = [1, 3, 6, 5, 7, 4] as const
+const curatedGallery = computed(() => curatedPhotoIndices.map((idx) => ({
+  ...facebookPhotos[idx],
+  originalIndex: idx,
+})))
+
+const chineseNumerals = ['壹', '贰', '叁', '肆'] as const
 const selectedPhotoPosition = computed(() => standalonePhoto.value
   ? ''
   : t.value.facebook.position
@@ -1139,8 +1159,23 @@ const structuredData = computed(() => ({
       image: `${siteUrl}/images/hero-led-night-v30.webp`,
       description: '扎根马来西亚森美兰州波德申朱湖区（Kampung Chuah）三十余年的传统手工龙香制作厂家，订制 8 尺至 24 尺大型龙香、LED亮灯龙香、桃香、大二伯爷香与龙凤喷水香，并供应小香、线香、盘香等常用寺庙用香批发。',
       slogan: '三十余年龙香手艺传承',
+      foundingDate: '1994',
+      priceRange: '$$',
       telephone: '+60 16-363 3329',
       email: 'sainem38@gmail.com',
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 2.6512,
+        longitude: 101.7689,
+      },
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          opens: '09:00',
+          closes: '18:00',
+        },
+      ],
       address: {
         '@type': 'PostalAddress',
         '@id': `${siteUrl}/#postal-address`,
@@ -1234,6 +1269,32 @@ const structuredData = computed(() => ({
         })),
       ],
     },
+    {
+      '@type': 'HowTo',
+      '@id': `${siteUrl}/#how-to-order-dragon-incense`,
+      name: '如何在马来西亚向兴耀企业订制手工大龙香（8尺至24尺）',
+      description: '向森美兰波德申朱湖兴耀企业订制庙庆、天公诞或九皇爷诞手工龙香的标准流程。',
+      step: [
+        {
+          '@type': 'HowToStep',
+          position: 1,
+          name: '确认场地净高与节庆日期',
+          text: '拍摄庙前或户外摆放场地照片，确认净高、周边电线与神诞日期。',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 2,
+          name: '选择龙香尺数与款式',
+          text: '从 8尺、12尺、16尺、18尺、21尺、22尺或 24尺龙香中挑选合适高度，并确认是否需要夜间 LED 亮灯、龙头喷水或题字。',
+        },
+        {
+          '@type': 'HowToStep',
+          position: 3,
+          name: '通过 WhatsApp 016-363 3329 确认排期与报价',
+          text: '发送场地照片、尺数与数量至兴耀企业 WhatsApp，安排手工塑龙、彩绘阴干与运输安装。',
+        },
+      ],
+    },
   ],
 }))
 
@@ -1301,10 +1362,10 @@ useHead(() => ({
         </button>
 
         <nav class="desktop-nav" :aria-label="t.nav.aria">
-          <button type="button" @click="showHomeSection('dragon')">{{ t.nav.dragon }}</button>
+          <button type="button" @click="showHomeSection('catalogue')">{{ locale === 'zh' ? '龙香展台' : '3D Stage' }}</button>
+          <button type="button" @click="showHomeSection('facebook')">{{ locale === 'zh' ? '庙庆实景' : 'Temples' }}</button>
+          <button type="button" @click="showHomeSection('craft')">{{ locale === 'zh' ? '古法制香' : 'Craft' }}</button>
           <button type="button" :class="{ 'is-active': currentView === 'catalog' }" @click="showCatalog">{{ t.nav.products }}</button>
-          <button type="button" @click="showHomeSection('craft')">{{ t.nav.craft }}</button>
-          <button type="button" @click="showHomeSection('story')">{{ t.nav.story }}</button>
           <button type="button" @click="showHomeSection('contact')">{{ t.nav.contact }}</button>
         </nav>
 
@@ -1315,23 +1376,23 @@ useHead(() => ({
             <span :class="{ 'is-active': locale === 'en' }">EN</span>
           </button>
           <a class="header-whatsapp" :href="whatsappUrl" target="_blank" rel="noopener" :aria-label="t.contact.aria">
-            <WhatsAppIcon :size="20" />
+            <WhatsAppIcon :size="19" />
           </a>
           <a class="header-facebook" :href="facebookUrl" target="_blank" rel="noopener" :aria-label="t.header.facebookLabel">
-            <FacebookIcon :size="21" />
+            <FacebookIcon :size="20" />
           </a>
           <button class="menu-button" type="button" :aria-label="t.header.menuLabel" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
-            <X v-if="menuOpen" :size="24" />
-            <Menu v-else :size="24" />
+            <X v-if="menuOpen" :size="23" />
+            <Menu v-else :size="23" />
           </button>
         </div>
       </div>
 
       <nav class="mobile-nav" :class="{ 'is-open': menuOpen }" :aria-label="t.nav.aria">
-        <button type="button" @click="showHomeSection('dragon')">{{ t.nav.dragon }}</button>
+        <button type="button" @click="showHomeSection('catalogue')">{{ locale === 'zh' ? '3D 龙香展台' : '3D Dragon Stage' }}</button>
+        <button type="button" @click="showHomeSection('facebook')">{{ locale === 'zh' ? '庙庆实景' : 'Temple Gallery' }}</button>
+        <button type="button" @click="showHomeSection('craft')">{{ locale === 'zh' ? '古法制香' : 'Craft & Heritage' }}</button>
         <button type="button" @click="showCatalog">{{ t.nav.products }}</button>
-        <button type="button" @click="showHomeSection('craft')">{{ t.nav.craft }}</button>
-        <button type="button" @click="showHomeSection('story')">{{ t.nav.story }}</button>
         <button type="button" @click="showHomeSection('contact')">{{ t.nav.contact }}</button>
         <a :href="facebookUrl" target="_blank" rel="noopener">
           <FacebookIcon :size="18" />
@@ -1339,454 +1400,361 @@ useHead(() => ({
           <ArrowUpRight :size="16" />
         </a>
       </nav>
-      <div class="scroll-progress" aria-hidden="true"><span :style="{ width: `${scrollProgress}%` }" /></div>
+      <div class="scroll-progress" aria-hidden="true"><span :style="{ transform: `scaleX(${scrollProgress / 100})` }" /></div>
     </header>
 
     <Transition name="page-switch" mode="out-in" @after-enter="onViewEntered">
-      <main v-if="currentView === 'home'">
-      <section
-        id="top"
-        class="hero"
-        :style="{ '--pointer-x': `${heroPointer.x}%`, '--pointer-y': `${heroPointer.y}%` }"
-        @pointermove="onHeroPointerMove"
-      >
-        <img class="hero-image" src="/images/hero-led-night-v30.webp" :alt="t.hero.imageAlt">
-        <div class="hero-shade" />
-        <div class="ember-glow" />
-        <div class="hero-embers" aria-hidden="true">
-          <span v-for="n in 10" :key="n" />
-        </div>
-        <div class="incense-smoke-plumes hero-smoke-plumes" aria-hidden="true">
-          <span /><span /><span />
-        </div>
+      <main v-if="currentView === 'home'" class="home-scroll">
+        <!-- ACT 1: HERO · 焚香启幕 -->
+        <section id="top" class="hero-altar">
+          <div class="hero-media-layer" aria-hidden="true">
+            <img
+              class="hero-image"
+              src="/images/hero-led-night-v30.webp"
+              :alt="t.hero.imageAlt"
+              fetchpriority="high"
+            >
+          </div>
+          <div class="hero-vignette" aria-hidden="true" />
+          <IncenseSmokeCanvas intensity="hero" />
 
-        <div class="container hero-layout">
-          <div class="hero-copy" data-reveal="hero">
-            <a :href="whatsappUrl" target="_blank" rel="noopener" class="hero-countdown-pill">
-              <span class="pulse-dot" aria-hidden="true" />
-              <strong>
+          <div class="hero-vertical-seal" aria-hidden="true">
+            <span class="seal-stamp">{{ locale === 'zh' ? '朱湖老厂' : 'CHUAH' }}</span>
+            <p class="vertical-calligraphy">{{ locale === 'zh' ? '香火相传 · 匠心塑龙' : 'HANDMADE DRAGON INCENSE' }}</p>
+          </div>
+
+          <div class="container hero-stage-layout">
+            <div class="hero-copy" data-reveal="hero">
+              <a :href="whatsappUrl" target="_blank" rel="noopener" class="festival-banner">
+                <span class="festival-dot" aria-hidden="true" />
+                <span>
+                  {{ locale === 'zh'
+                    ? `${nextFestival.zh} · 倒数 ${nextFestival.days} 天`
+                    : `${nextFestival.days} days to ${nextFestival.en}` }}
+                </span>
+                <ArrowUpRight :size="14" />
+              </a>
+
+              <h1 class="hero-title">
+                <span>{{ t.hero.title }}</span>
+                <em>{{ t.hero.accent }}</em>
+              </h1>
+
+              <p class="hero-lead">
                 {{ locale === 'zh'
-                  ? `距 ${nextFestival.zh} 倒数 ${nextFestival.days} 天`
-                  : `${nextFestival.days} days to ${nextFestival.en}` }}
-              </strong>
-              <small>{{ locale === 'zh' ? nextFestival.subZh : nextFestival.subEn }}</small>
-            </a>
-            <p class="hero-kicker">{{ t.hero.kicker }}</p>
-            <h1>
-              <span>{{ t.hero.title }}</span>
-              <em>{{ t.hero.accent }}</em>
-            </h1>
-            <p class="hero-text">{{ t.hero.text }}</p>
-            <div class="hero-actions">
-              <button type="button" class="button button-primary" @click="showHomeSection('catalogue')">
-                {{ t.hero.primary }}
-                <ArrowDown :size="18" />
+                  ? '森美兰朱湖三十余年古法老工坊，手工塑龙、彩绘亮灯，专为全马庙庆神诞订制 8 至 24 尺大龙香。'
+                  : '30+ years of handmade 8–24 ft giant dragon incense crafted in Kampung Chuah for Malaysian temple festivals.' }}
+              </p>
+
+              <div class="hero-actions">
+                <button type="button" class="button button-gold" @click="showHomeSection('catalogue')">
+                  <Flame :size="18" />
+                  {{ locale === 'zh' ? '3D 赏龙香' : 'Explore 3D Stage' }}
+                </button>
+                <a :href="whatsappUrl" class="button button-outline-gold" target="_blank" rel="noopener">
+                  <WhatsAppIcon :size="18" />
+                  {{ t.hero.secondary }}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-bottom-bar">
+            <div class="container hero-facts-strip">
+              <div v-for="item in t.proof" :key="item.value" class="hero-fact">
+                <strong>{{ item.value }}</strong>
+                <span>{{ item.label }}</span>
+              </div>
+              <button type="button" class="hero-scroll-btn" @click="showHomeSection('catalogue')">
+                <span>{{ t.hero.scroll }}</span>
+                <ArrowDown :size="15" />
               </button>
-              <a :href="whatsappUrl" class="button button-ghost" target="_blank" rel="noopener">
-                <WhatsAppIcon :size="19" />
-                {{ t.hero.secondary }}
+            </div>
+          </div>
+        </section>
+
+        <!-- ACT 2: 3D DRAGON INCENSE STAGE · 镇店香谱 -->
+        <section id="catalogue" class="stage-section section-pad">
+          <div class="container">
+            <div class="section-head-centered" data-reveal>
+              <span class="seal-tag">{{ locale === 'zh' ? '镇店香谱' : 'Signature Offerings' }}</span>
+              <h2>{{ locale === 'zh' ? '八尺至廿四尺 · 立体赏香' : '8 ft to 24 ft · Interactive 3D Stage' }}</h2>
+              <p class="section-sub">
+                {{ locale === 'zh'
+                  ? '左右滑动或点选龙香，细看真实成品比例与灯饰工艺。'
+                  : 'Swipe or select any offering to inspect real craft proportions and specifications.' }}
+              </p>
+
+              <div class="filter-tabs" role="tablist" :aria-label="locale === 'zh' ? '筛选香品规格' : 'Filter incense catalogue'">
+                <button type="button" :class="{ 'is-active': productFilter === 'all' }" @click="productFilter = 'all'">
+                  {{ locale === 'zh' ? '全部 (12)' : 'All (12)' }}
+                </button>
+                <button type="button" :class="{ 'is-active': productFilter === 'giant' }" @click="productFilter = 'giant'">
+                  {{ locale === 'zh' ? '21–24 尺巨型' : '21–24 ft Giant' }}
+                </button>
+                <button type="button" :class="{ 'is-active': productFilter === 'standard' }" @click="productFilter = 'standard'">
+                  {{ locale === 'zh' ? '8–18 尺龙香' : '8–18 ft Classic' }}
+                </button>
+                <button type="button" :class="{ 'is-active': productFilter === 'special' }" @click="productFilter = 'special'">
+                  {{ locale === 'zh' ? '桃香 · 伯爷 · 喷水' : 'Peach · Deity' }}
+                </button>
+              </div>
+            </div>
+
+            <DragonStage3D
+              :items="stageProducts"
+              :locale="locale"
+              :whatsapp-url="whatsappUrl"
+              @open-product="openProduct"
+              @view-all="showCatalog"
+            />
+          </div>
+        </section>
+
+        <!-- ACT 3: CURATED REAL TEMPLE GALLERY · 庙庆实景画卷 -->
+        <section id="facebook" class="gallery-scroll-section section-pad">
+          <div class="container">
+            <div class="gallery-header" data-reveal>
+              <div>
+                <span class="seal-tag">{{ locale === 'zh' ? '实景画卷' : 'Real Installations' }}</span>
+                <h2>{{ locale === 'zh' ? '全马庙庆 · 真实香火现场' : 'Verified Malaysian Temple Ceremonies' }}</h2>
+              </div>
+              <a href="/temple-projects/" class="text-link-gold">
+                {{ locale === 'zh' ? '完整庙宇案例库' : 'All Temple Projects' }}
+                <ArrowUpRight :size="16" />
               </a>
             </div>
-            <div class="hero-note">
-              <Flame :size="18" />
-              <span>{{ t.hero.note }}</span>
-            </div>
-          </div>
 
-          <p class="hero-product-note">{{ t.hero.productLabel }}<br><span>{{ t.hero.productEn }}</span></p>
-        </div>
-
-        <button type="button" class="scroll-cue" @click="showHomeSection('dragon')">
-          <span>{{ t.hero.scroll }}</span>
-          <ArrowDown :size="17" />
-        </button>
-      </section>
-
-      <div class="brand-ribbon" aria-hidden="true">
-        <div class="ribbon-track">
-          <template v-for="repeat in 2" :key="repeat">
-            <template v-for="item in t.ribbon" :key="`${repeat}-${item}`">
-              <span>{{ item }}</span>
-              <i>香</i>
-            </template>
-          </template>
-        </div>
-      </div>
-
-      <section class="proof-strip" :aria-label="locale === 'zh' ? '兴耀企业制香资料' : 'Heng Yau incense-making facts'">
-        <div class="container proof-grid">
-          <div v-for="item in t.proof" :key="item.value" class="proof-item">
-            <strong>{{ item.value }}</strong>
-            <span>{{ item.label }}</span>
-          </div>
-        </div>
-      </section>
-
-      <section id="dragon" class="dragon-feature section-pad">
-        <div class="container dragon-grid">
-          <div class="dragon-copy" data-reveal="left">
-            <p class="eyebrow">{{ t.dragon.label }}</p>
-            <h2 class="preserve-lines">{{ t.dragon.title }}</h2>
-            <p class="large-body">{{ t.dragon.body }}</p>
-            <div class="feature-tags">
-              <span v-for="tag in t.dragon.tags" :key="tag">{{ tag }}</span>
-            </div>
-          </div>
-
-          <div class="dragon-collage" data-reveal="right">
-            <figure class="collage-main">
-              <button type="button" class="image-open-trigger" :aria-label="`${t.facebook.enlarge}: ${t.dragon.ceremonyAlt}`" @click="openImage('/images/fb-festival-field-v30.webp', t.dragon.ceremonyAlt, locale === 'zh' ? '森美兰 · 庙庆现场' : 'NEGERI SEMBILAN')">
-                <img src="/images/fb-festival-field-v30.webp" :alt="t.dragon.ceremonyAlt">
-                <span><Maximize2 :size="18" /></span>
-              </button>
-            </figure>
-            <figure class="collage-detail">
-              <button type="button" class="image-open-trigger" :aria-label="`${t.facebook.enlarge}: ${t.dragon.craftAlt}`" @click="openImage('/images/fb-temple-trio-day-v30.webp', t.dragon.craftAlt, 'PORT DICKSON')">
-                <img src="/images/fb-temple-trio-day-v30.webp" :alt="t.dragon.craftAlt">
-                <span><Maximize2 :size="18" /></span>
-              </button>
-            </figure>
-            <div class="round-stamp">{{ t.dragon.stamp }}</div>
-            <span class="collage-line line-one" />
-            <span class="collage-line line-two" />
-          </div>
-        </div>
-      </section>
-
-      <section id="catalogue" class="catalogue-teaser section-pad">
-        <div class="container catalogue-teaser-grid">
-          <div class="catalogue-teaser-copy" data-reveal="left">
-            <p class="eyebrow">{{ t.products.label }}</p>
-            <h2 class="preserve-lines">{{ t.products.title }}</h2>
-            <p>{{ t.products.intro }}</p>
-            <button type="button" class="button button-primary" @click="showCatalog">
-              <BookOpen :size="19" />
-              {{ t.products.viewAll }}
-              <ArrowUpRight :size="17" />
-            </button>
-          </div>
-          <div class="catalogue-teaser-photos" data-reveal="right">
-            <figure class="teaser-photo-large">
-              <button type="button" class="image-open-trigger" :aria-label="`${t.facebook.enlarge}: ${t.dragon.ceremonyAlt}`" @click="openImage('/images/catalog-dragon-21ft-v26.webp', t.dragon.ceremonyAlt, locale === 'zh' ? '21 尺亮灯龙香' : '21 FT ILLUMINATED DRAGON INCENSE')">
-                <img src="/images/catalog-dragon-21ft-v26.webp" :alt="t.dragon.ceremonyAlt" loading="lazy">
-                <span><Maximize2 :size="18" /></span>
-              </button>
-            </figure>
-          </div>
-        </div>
-
-        <div class="container catalogue-visual-wrap" data-reveal>
-          <div class="filter-bar" role="tablist" :aria-label="locale === 'zh' ? '筛选香品规格' : 'Filter incense catalogue'">
-            <button type="button" :class="{ 'is-active': productFilter === 'all' }" @click="productFilter = 'all'">
-              {{ locale === 'zh' ? '全部香品 (12)' : 'All Offerings (12)' }}
-            </button>
-            <button type="button" :class="{ 'is-active': productFilter === 'standard' }" @click="productFilter = 'standard'">
-              {{ locale === 'zh' ? '8–18 尺龙香' : '8–18 ft Standard' }}
-            </button>
-            <button type="button" :class="{ 'is-active': productFilter === 'giant' }" @click="productFilter = 'giant'">
-              {{ locale === 'zh' ? '21–24 尺巨型主香' : '21–24 ft Giant' }}
-            </button>
-            <button type="button" :class="{ 'is-active': productFilter === 'special' }" @click="productFilter = 'special'">
-              {{ locale === 'zh' ? '桃香 · 伯爷 · 喷水 · 批发' : 'Peach · Deity · Fountain' }}
-            </button>
-          </div>
-          <TransitionGroup name="card-fade" tag="div" class="catalogue-visual-grid" :aria-label="t.products.pageTitle">
-            <article
-              v-for="item in filteredProducts"
-              :key="item.name"
-              class="catalogue-visual-card"
-            >
-              <button type="button" class="catalogue-visual-trigger" @click="openProduct(item.originalIndex)">
-                <div class="catalogue-visual-media">
-                  <img :src="getThumbPath(item.image)" :alt="item.alt" width="640" height="800" loading="lazy" decoding="async">
-                  <span class="catalogue-visual-badge">
-                    {{ item.no }}<small v-if="isNumericProductNo(item.no)">{{ locale === 'zh' ? '尺' : 'FT' }}</small>
-                  </span>
-                  <span class="catalogue-visual-zoom" aria-hidden="true"><ArrowUpRight :size="16" /></span>
-                </div>
-                <div class="catalogue-visual-meta">
-                  <h3>{{ item.name }}</h3>
-                  <small>{{ item.type }}</small>
-                </div>
-              </button>
-            </article>
-          </TransitionGroup>
-        </div>
-      </section>
-
-      <section id="facebook" class="facebook-gallery-section section-pad">
-        <div class="container">
-          <div class="album-heading" data-reveal>
-            <div>
-              <p class="eyebrow eyebrow-light">{{ t.facebook.label }} · 12 REAL WORKS</p>
-              <h2>{{ t.facebook.title }}</h2>
-            </div>
-            <div class="filter-bar filter-bar-dark" role="tablist" :aria-label="locale === 'zh' ? '筛选实拍相册' : 'Filter gallery photos'">
-              <button type="button" :class="{ 'is-active': photoFilter === 'all' }" @click="photoFilter = 'all'">
-                {{ locale === 'zh' ? '全部实拍 (12)' : 'All (12)' }}
-              </button>
-              <button type="button" :class="{ 'is-active': photoFilter === 'night' }" @click="photoFilter = 'night'">
-                {{ locale === 'zh' ? '夜间亮灯' : 'Night LED' }}
-              </button>
-              <button type="button" :class="{ 'is-active': photoFilter === 'temple' }" @click="photoFilter = 'temple'">
-                {{ locale === 'zh' ? '庙前大场面' : 'Temples' }}
-              </button>
-              <button type="button" :class="{ 'is-active': photoFilter === 'craft' }" @click="photoFilter = 'craft'">
-                {{ locale === 'zh' ? '工坊与比例' : 'Workshop' }}
-              </button>
-            </div>
-          </div>
-          <TransitionGroup
-            name="card-fade"
-            tag="div"
-            class="facebook-masonry-grid"
-            :aria-label="t.facebook.label"
-          >
-            <figure
-              v-for="photo in filteredPhotos"
-              :key="photo.image"
-              class="facebook-masonry-card"
-            >
-              <button
-                type="button"
-                class="album-photo-trigger"
-                :aria-label="`${t.facebook.enlarge}: ${locale === 'zh' ? photo.zhTitle : photo.enTitle}`"
-                @click="openPhoto(photo.originalIndex)"
-                @pointerenter="preloadAlbumNeighbours(photo.originalIndex)"
+            <div class="curated-gallery-grid" :aria-label="t.facebook.label">
+              <figure
+                v-for="(photo, idx) in curatedGallery"
+                :key="photo.image"
+                class="curated-photo-card"
+                :class="{ 'is-featured': idx === 0 || idx === 3 }"
+                data-reveal="card"
               >
-                <img :src="photo.thumb" :alt="locale === 'zh' ? photo.zhTitle : photo.enTitle" width="640" height="800" loading="lazy" decoding="async">
-                <div class="album-caption">
-                  <small>{{ locale === 'zh' ? photo.zhMeta : photo.enMeta }}</small>
-                  <strong>{{ locale === 'zh' ? photo.zhTitle : photo.enTitle }}</strong>
-                </div>
-                <span class="album-zoom" aria-hidden="true"><Maximize2 :size="18" /></span>
-              </button>
-            </figure>
-          </TransitionGroup>
-
-          <div class="temple-proof-bar" data-reveal>
-            <div class="temple-proof-copy">
-              <small>{{ locale === 'zh' ? '全马真实庙宇安装实录' : 'VERIFIED MALAYSIAN TEMPLE INSTALLATIONS' }}</small>
-              <p>{{ locale === 'zh' ? '森州朱湖龙头宫 · Kuala Lukut 关帝庙 · 三保公宝诞 · 张公圣君宝诞 · Pulau Carey Estate 庙宇' : 'Chuah Long Tou Gong · Kuala Lukut Guan Di Temple · San Bao Gong · Zhang Gong Sheng Jun · Pulau Carey Estate' }}</p>
+                <button
+                  type="button"
+                  class="curated-photo-btn"
+                  :aria-label="`${t.facebook.enlarge}: ${locale === 'zh' ? photo.zhTitle : photo.enTitle}`"
+                  @click="openPhoto(photo.originalIndex)"
+                  @pointerenter="preloadAlbumNeighbours(photo.originalIndex)"
+                >
+                  <img
+                    :src="photo.thumb"
+                    :alt="locale === 'zh' ? photo.zhTitle : photo.enTitle"
+                    width="640"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                  <span class="curated-photo-overlay" aria-hidden="true" />
+                  <div class="curated-photo-meta">
+                    <small>{{ locale === 'zh' ? photo.zhMeta : photo.enMeta }}</small>
+                    <strong>{{ locale === 'zh' ? photo.zhTitle : photo.enTitle }}</strong>
+                  </div>
+                  <span class="curated-photo-zoom" aria-hidden="true"><Maximize2 :size="16" /></span>
+                </button>
+              </figure>
             </div>
-            <a href="/temple-projects/" class="button button-light">
-              {{ locale === 'zh' ? '查看完整庙宇案例库' : 'View Temple Projects' }}
-              <ArrowUpRight :size="17" />
-            </a>
-          </div>
-        </div>
-      </section>
 
-      <section id="craft" class="craft-section">
-        <img class="craft-backdrop" src="/images/fb-workshop-craft-row-v30.webp" :alt="t.craft.imageAlt" loading="lazy">
-        <div class="craft-overlay" />
-        <div class="container craft-layout">
-          <div class="craft-copy" data-reveal>
-            <p class="eyebrow eyebrow-light">{{ t.craft.label }}</p>
-            <h2 class="preserve-lines">{{ t.craft.title }}</h2>
-            <p>{{ t.craft.body }}</p>
+            <div class="temple-provenance-strip" data-reveal>
+              <span class="provenance-seal">{{ locale === 'zh' ? '实证庙宇' : 'Temples' }}</span>
+              <p>{{ locale === 'zh' ? '森州朱湖龙头宫 · Kuala Lukut 关帝庙 · 三保公宝诞 · 张公圣君宝诞 · Pulau Carey 庙宇' : 'Chuah Long Tou Gong · Kuala Lukut Guan Di Temple · San Bao Gong · Zhang Gong Sheng Jun · Pulau Carey' }}</p>
+            </div>
           </div>
-          <div class="craft-steps">
-            <article v-for="step in t.craft.steps" :key="step.no" data-reveal="card">
-              <span class="step-number">{{ step.no }}</span>
-              <component :is="step.icon" :size="25" :stroke-width="1.5" />
-              <div>
+        </section>
+
+        <!-- ACT 4: CLASSICAL XUAN PAPER CRAFT & HERITAGE · 古法四序与兴耀印记 -->
+        <section id="craft" class="xuan-scroll-section section-pad">
+          <div class="container">
+            <div class="xuan-top-grid">
+              <div class="xuan-story-col" data-reveal="left">
+                <span class="seal-tag seal-tag-cinnabar">{{ locale === 'zh' ? '古法四序' : 'Traditional Craft' }}</span>
+                <h2 class="preserve-lines">{{ t.dragon.title }}</h2>
+                <p class="xuan-lead">{{ t.dragon.body }}</p>
+
+                <div class="heritage-emblem-bar" id="story">
+                  <div class="emblem-frame">
+                    <img src="/images/heng-yau-logo-transparent-v6.webp" :alt="t.story.markAlt" loading="lazy">
+                  </div>
+                  <div class="emblem-copy">
+                    <strong>{{ locale === 'zh' ? '兴耀企业 · 始于森美兰朱湖' : 'Heng Yau Enterprise · Kampung Chuah' }}</strong>
+                    <p>{{ t.story.quote }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <figure class="xuan-workshop-frame" data-reveal="right">
+                <button
+                  type="button"
+                  class="curated-photo-btn"
+                  :aria-label="`${t.facebook.enlarge}: ${t.craft.imageAlt}`"
+                  @click="openImage('/images/fb-workshop-craft-row-v30.webp', t.craft.imageAlt, locale === 'zh' ? '朱湖老工坊 · 手工彩绘现场' : 'KAMPUNG CHUAH WORKSHOP')"
+                >
+                  <img
+                    src="/images/fb-workshop-craft-row-v30.webp"
+                    :alt="t.craft.imageAlt"
+                    width="960"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                  <span class="curated-photo-zoom" aria-hidden="true"><Maximize2 :size="16" /></span>
+                </button>
+              </figure>
+            </div>
+
+            <div class="craft-ledger-grid">
+              <article
+                v-for="(step, idx) in t.craft.steps"
+                :key="step.no"
+                class="craft-ledger-item"
+                data-reveal="card"
+              >
+                <span class="cinnabar-numeral" aria-hidden="true">{{ chineseNumerals[idx] ?? step.no }}</span>
                 <h3>{{ step.title }}</h3>
                 <p>{{ step.text }}</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACT 5: FAQ & DIRECT CONTACT ALTAR · 问香与订制 -->
+        <section id="contact" class="altar-contact-section section-pad">
+          <IncenseSmokeCanvas intensity="subtle" />
+          <div class="container altar-contact-grid">
+            <div class="altar-faq-col" data-reveal="left">
+              <span class="seal-tag">{{ t.faq.label }}</span>
+              <h2 class="preserve-lines">{{ t.faq.title }}</h2>
+
+              <div class="faq-accordion">
+                <details v-for="(item, index) in t.faq.items" :key="item.question" :open="index === 0">
+                  <summary>
+                    <span>{{ item.question }}</span>
+                    <i aria-hidden="true" />
+                  </summary>
+                  <p>{{ item.answer }}</p>
+                </details>
               </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="story" class="story-section section-pad">
-        <div class="container story-layout">
-          <div class="logo-showcase" data-reveal="left">
-            <span class="corner corner-tl" />
-            <span class="corner corner-tr" />
-            <span class="corner corner-bl" />
-            <span class="corner corner-br" />
-            <img src="/images/heng-yau-logo-transparent-v6.webp" :alt="t.story.markAlt" loading="lazy">
-          </div>
-
-          <div class="story-copy" data-reveal="right">
-            <p class="eyebrow">{{ t.story.label }}</p>
-            <h2 class="preserve-lines">{{ t.story.title }}</h2>
-            <p>{{ t.story.body }}</p>
-            <blockquote>{{ t.story.quote }}</blockquote>
-            <div class="identity-line">
-              <span>兴耀</span>
-              <i />
-              <span>兴耀企业</span>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <section class="ceremony-banner">
-        <img src="/images/fb-night-led-row-v30.webp" :alt="t.ceremony.imageAlt" loading="lazy">
-        <div class="ceremony-shade" />
-        <div class="incense-smoke-plumes ceremony-smoke-plumes" aria-hidden="true">
-          <span /><span /><span />
-        </div>
-        <div class="container ceremony-type" data-reveal>
-          <p class="eyebrow eyebrow-light">{{ t.ceremony.label }}</p>
-          <h2 class="preserve-lines">{{ t.ceremony.title }}</h2>
-          <a :href="whatsappUrl" class="button button-light" target="_blank" rel="noopener">
-            <WhatsAppIcon :size="19" />
-            {{ t.ceremony.action }}
-          </a>
-        </div>
-      </section>
+            <div class="altar-action-col" data-reveal="right">
+              <div class="altar-card">
+                <span class="stage3d-corner corner-tl" aria-hidden="true" />
+                <span class="stage3d-corner corner-tr" aria-hidden="true" />
+                <span class="stage3d-corner corner-bl" aria-hidden="true" />
+                <span class="stage3d-corner corner-br" aria-hidden="true" />
 
-      <section class="guides-section guides-compact section-pad">
-        <div class="container">
-          <div class="guides-compact-head" data-reveal>
-            <div>
-              <p class="eyebrow eyebrow-light">{{ t.guides.label }}</p>
-              <h2 class="preserve-lines">{{ t.guides.title }}</h2>
-            </div>
-          </div>
-          <div class="guides-compact-grid">
-            <a
-              v-for="(guide, index) in t.guides.items"
-              :key="guide.url"
-              class="guide-pill"
-              :href="guide.url"
-              data-reveal="card"
-            >
-              <span class="guide-pill-index">0{{ index + 1 }}</span>
-              <div class="guide-pill-body">
-                <small>{{ guide.meta }}</small>
-                <h3>{{ guide.title }}</h3>
+                <span class="seal-tag">{{ t.contact.label }}</span>
+                <h2 class="preserve-lines">{{ t.contact.title }}</h2>
+                <p class="altar-card-body">{{ t.contact.body }}</p>
+
+                <a :href="whatsappUrl" class="whatsapp-cta-primary" target="_blank" rel="noopener">
+                  <span class="contact-channel-icon"><WhatsAppIcon :size="24" /></span>
+                  <span class="contact-channel-copy">
+                    <strong>{{ t.contact.button }}</strong>
+                    <small>{{ t.contact.whatsappMeta }}</small>
+                  </span>
+                  <ArrowUpRight :size="20" />
+                </a>
+
+                <div class="altar-links">
+                  <a :href="mapUrl" target="_blank" rel="noopener">
+                    <MapPin :size="19" />
+                    <span>
+                      <small>{{ t.contact.addressLabel }}</small>
+                      <strong>{{ t.contact.address }}</strong>
+                    </span>
+                    <ArrowUpRight :size="15" />
+                  </a>
+                  <a :href="emailUrl">
+                    <Mail :size="19" />
+                    <span>
+                      <small>{{ t.contact.emailLabel }}</small>
+                      <strong>{{ t.contact.email }}</strong>
+                    </span>
+                    <ArrowUpRight :size="15" />
+                  </a>
+                  <a :href="facebookUrl" target="_blank" rel="noopener" :aria-label="t.contact.facebookAria">
+                    <FacebookIcon :size="19" />
+                    <span>
+                      <small>{{ t.contact.facebookButton }}</small>
+                      <strong>{{ t.contact.facebookMeta }}</strong>
+                    </span>
+                    <ArrowUpRight :size="15" />
+                  </a>
+                </div>
               </div>
-              <span class="guide-pill-arrow" aria-hidden="true"><ArrowUpRight :size="18" /></span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="faq-section section-pad">
-        <div class="container faq-layout">
-          <div class="faq-heading" data-reveal="left">
-            <p class="eyebrow">{{ t.faq.label }}</p>
-            <h2 class="preserve-lines">{{ t.faq.title }}</h2>
-            <p>{{ t.faq.intro }}</p>
-          </div>
-          <div class="faq-list" data-reveal="right">
-            <details v-for="(item, index) in t.faq.items" :key="item.question" :open="index === 0">
-              <summary>
-                <span>{{ item.question }}</span>
-                <i aria-hidden="true" />
-              </summary>
-              <p>{{ item.answer }}</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" class="contact-section section-pad">
-        <div class="container contact-layout" data-reveal>
-          <div class="contact-heading">
-            <p class="eyebrow eyebrow-light">{{ t.contact.label }}</p>
-            <h2 class="preserve-lines">{{ t.contact.title }}</h2>
-            <p>{{ t.contact.body }}</p>
-          </div>
-          <div class="contact-action">
-            <a :href="whatsappUrl" class="whatsapp-button" target="_blank" rel="noopener">
-              <span class="contact-channel-icon"><WhatsAppIcon :size="25" /></span>
-              <span class="contact-channel-copy">
-                <strong>{{ t.contact.button }}</strong>
-                <small>{{ t.contact.whatsappMeta }}</small>
-              </span>
-              <ArrowUpRight :size="20" />
-            </a>
-
-            <div class="contact-details">
-              <a :href="mapUrl" target="_blank" rel="noopener">
-                <MapPin :size="21" />
-                <span>
-                  <small>{{ t.contact.addressLabel }}</small>
-                  <strong>{{ t.contact.address }}</strong>
-                  <em>{{ t.contact.mapAction }} ↗</em>
-                </span>
-              </a>
-              <a :href="emailUrl">
-                <Mail :size="21" />
-                <span>
-                  <small>{{ t.contact.emailLabel }}</small>
-                  <strong>{{ t.contact.email }}</strong>
-                </span>
-              </a>
-              <a :href="facebookUrl" target="_blank" rel="noopener" :aria-label="t.contact.facebookAria">
-                <FacebookIcon :size="21" />
-                <span>
-                  <small>{{ t.contact.facebookButton }}</small>
-                  <strong>{{ t.contact.facebookMeta }}</strong>
-                </span>
-              </a>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
       </main>
 
       <main v-else class="catalog-page">
-      <section class="catalog-page-hero">
-        <img src="/images/fb-temple-trio-day-v30.webp" :alt="t.dragon.ceremonyAlt">
-        <div class="catalog-page-shade" />
-        <div class="container catalog-page-heading" data-reveal>
-          <button type="button" class="catalog-page-back" @click="showHomeSection('top')">
-            <ArrowLeft :size="18" />
-            {{ t.products.backHome }}
-          </button>
-          <p class="eyebrow eyebrow-light">{{ t.products.pageEyebrow }}</p>
-          <h1>{{ t.products.pageTitle }}</h1>
-          <p>{{ t.products.pageIntro }}</p>
-        </div>
-      </section>
-
-      <section class="products-section catalog-page-products section-pad">
-        <div class="container">
-          <div class="catalog-page-lead" data-reveal>
-            <p>{{ t.products.intro }}</p>
+        <section class="catalog-page-hero">
+          <img src="/images/fb-temple-trio-day-v30.webp" :alt="t.dragon.ceremonyAlt">
+          <div class="catalog-page-shade" />
+          <div class="container catalog-page-heading" data-reveal>
+            <button type="button" class="catalog-page-back" @click="showHomeSection('top')">
+              <ArrowLeft :size="18" />
+              {{ t.products.backHome }}
+            </button>
+            <span class="seal-tag">{{ t.products.pageEyebrow }}</span>
+            <h1>{{ t.products.pageTitle }}</h1>
+            <p>{{ t.products.pageIntro }}</p>
           </div>
+        </section>
 
-          <div class="product-gallery">
-            <article
-              v-for="(item, index) in t.products.items"
-              :key="item.name"
-              class="product-card"
-              data-reveal="card"
-            >
-              <button class="catalog-card-trigger" type="button" @click="openProduct(index)">
-                <div class="product-image-wrap">
-                  <img class="product-image-backdrop" :src="item.image" alt="" aria-hidden="true">
-                  <img class="product-image-main" :src="item.image" :alt="item.alt" loading="lazy">
-                  <span class="product-number" :class="{ 'is-label': !isNumericProductNo(item.no) }">
-                    {{ item.no }}<small v-if="isNumericProductNo(item.no)">{{ locale === 'zh' ? '尺' : 'FT' }}</small>
-                  </span>
-                </div>
-                <div class="product-info">
-                  <div>
-                    <p class="product-type">{{ item.type }}</p>
-                    <h3>{{ item.name }}</h3>
-                    <small>{{ item.en }}</small>
+        <section class="products-section catalog-page-products section-pad">
+          <div class="container">
+            <div class="product-gallery">
+              <article
+                v-for="(item, index) in t.products.items"
+                :key="item.name"
+                class="product-card"
+                data-reveal="card"
+              >
+                <button class="catalog-card-trigger" type="button" @click="openProduct(index)">
+                  <div class="product-image-wrap">
+                    <img class="product-image-backdrop" :src="item.image" alt="" aria-hidden="true">
+                    <img class="product-image-main" :src="item.image" :alt="item.alt" loading="lazy">
+                    <span class="product-number" :class="{ 'is-label': !isNumericProductNo(item.no) }">
+                      {{ item.no }}<small v-if="isNumericProductNo(item.no)">{{ locale === 'zh' ? '尺' : 'FT' }}</small>
+                    </span>
                   </div>
-                  <p>{{ item.text }}</p>
-                  <span class="catalog-card-action">
-                    <BookOpen :size="18" />
-                    {{ t.products.explore }}
-                    <ArrowUpRight :size="17" />
-                  </span>
-                </div>
-              </button>
-            </article>
+                  <div class="product-info">
+                    <div>
+                      <p class="product-type">{{ item.type }}</p>
+                      <h3>{{ item.name }}</h3>
+                      <small>{{ item.en }}</small>
+                    </div>
+                    <p>{{ item.text }}</p>
+                    <span class="catalog-card-action">
+                      <BookOpen :size="17" />
+                      {{ t.products.explore }}
+                      <ArrowUpRight :size="16" />
+                    </span>
+                  </div>
+                </button>
+              </article>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       </main>
     </Transition>
+
+    <!-- MOBILE FLOATING QUICK BAR -->
+    <div class="mobile-dock" :class="{ 'is-visible': scrolled && currentView === 'home' && !menuOpen }">
+      <button type="button" class="mobile-dock-catalog" @click="showCatalog">
+        <BookOpen :size="17" />
+        {{ locale === 'zh' ? '12款香品' : 'Catalogue' }}
+      </button>
+      <a :href="whatsappUrl" class="mobile-dock-wa" target="_blank" rel="noopener">
+        <WhatsAppIcon :size="18" />
+        {{ locale === 'zh' ? 'WhatsApp 问价' : 'WhatsApp Us' }}
+      </a>
+    </div>
 
     <dialog
       ref="catalogDialog"
@@ -1809,7 +1777,7 @@ useHead(() => ({
           <img class="product-image-backdrop" :src="selectedProduct.image" alt="" aria-hidden="true">
           <button type="button" class="catalog-hero-photo" :aria-label="`${t.facebook.enlarge}: ${selectedProduct.alt}`" @click="openImage(selectedProduct.image, selectedProduct.alt, selectedProduct.type)">
             <img class="product-image-main" :src="selectedProduct.image" :alt="selectedProduct.alt">
-            <span><Maximize2 :size="19" /> {{ t.products.galleryLabel }}</span>
+            <span><Maximize2 :size="18" /> {{ t.products.galleryLabel }}</span>
           </button>
           <div class="catalog-detail-shade" />
           <div class="catalog-detail-title">
@@ -1824,19 +1792,19 @@ useHead(() => ({
 
           <div class="catalog-detail-grid">
             <section>
-              <span class="catalog-detail-icon"><Clock3 :size="21" /></span>
+              <span class="catalog-detail-icon"><Clock3 :size="20" /></span>
               <p class="catalog-detail-label">{{ t.products.historyLabel }}</p>
               <p>{{ selectedProduct.history }}</p>
             </section>
             <section>
-              <span class="catalog-detail-icon"><HeartHandshake :size="21" /></span>
+              <span class="catalog-detail-icon"><HeartHandshake :size="20" /></span>
               <p class="catalog-detail-label">{{ t.products.usesLabel }}</p>
               <ul>
                 <li v-for="use in selectedProduct.uses" :key="use">{{ use }}</li>
               </ul>
             </section>
             <section>
-              <span class="catalog-detail-icon"><Ruler :size="21" /></span>
+              <span class="catalog-detail-icon"><Ruler :size="20" /></span>
               <p class="catalog-detail-label">{{ t.products.chooseLabel }}</p>
               <p>{{ selectedProduct.choose }}</p>
             </section>
@@ -1848,7 +1816,7 @@ useHead(() => ({
               <p>{{ t.products.contactText }}</p>
             </div>
             <a :href="whatsappUrl" target="_blank" rel="noopener">
-              <WhatsAppIcon :size="22" />
+              <WhatsAppIcon :size="20" />
               {{ t.products.enquire }}
             </a>
           </aside>
@@ -1870,7 +1838,7 @@ useHead(() => ({
           <X :size="23" />
         </button>
         <button v-if="selectedPhotoIndex !== null" type="button" class="photo-step photo-step-previous" :aria-label="t.facebook.previous" @click="stepPhoto(-1)">
-          <ChevronLeft :size="29" />
+          <ChevronLeft :size="28" />
         </button>
         <figure>
           <img :src="selectedPhoto.image" :alt="selectedPhotoAlt">
@@ -1883,35 +1851,41 @@ useHead(() => ({
           </figcaption>
         </figure>
         <button v-if="selectedPhotoIndex !== null" type="button" class="photo-step photo-step-next" :aria-label="t.facebook.next" @click="stepPhoto(1)">
-          <ChevronRight :size="29" />
+          <ChevronRight :size="28" />
         </button>
       </article>
     </dialog>
 
+    <!-- ACT 6: CLASSICAL FOOTER + SEO/GEO PILLAR INDEX -->
     <footer class="site-footer">
       <div class="container footer-main">
         <div class="footer-brand">
           <span class="footer-logo-frame">
-            <img src="/images/heng-yau-logo-transparent-v6.webp" alt="兴耀企业 Heng Yau Enterprise 马来西亚龙香标志">
+            <img src="/images/heng-yau-logo-transparent-v6.webp" alt="兴耀企业 Heng Yau Enterprise 马来西亚龙香标志" loading="lazy">
           </span>
           <div>
             <strong>兴耀企业</strong>
             <p>{{ t.footer.descriptor }}</p>
           </div>
         </div>
-        <div class="footer-wordmark">
-          <strong>兴耀企业</strong>
-          <small>HENG YAU ENTERPRISE</small>
-        </div>
+
+        <nav class="footer-guides-nav" :aria-label="locale === 'zh' ? '龙香知识与订制指南' : 'Dragon Incense Guides'">
+          <p class="footer-guides-title">{{ locale === 'zh' ? '龙香指南与全马订制资料' : 'Guides & Reference Index' }}</p>
+          <div class="footer-guides-links">
+            <a v-for="guide in t.guides.items" :key="guide.url" :href="guide.url">
+              {{ guide.title }}
+            </a>
+          </div>
+        </nav>
       </div>
+
       <div class="container footer-bottom">
         <p>© {{ new Date().getFullYear() }} {{ t.footer.rights }}</p>
-        <button type="button" @click="scrollToTop">
+        <button type="button" class="footer-top-btn" @click="scrollToTop">
           {{ t.footer.top }}
           <ArrowDown :size="15" />
         </button>
       </div>
     </footer>
-
   </div>
 </template>

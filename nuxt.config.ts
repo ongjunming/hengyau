@@ -30,10 +30,13 @@ export default defineNuxtConfig({
           content:
             '兴耀企业（Heng Yau Enterprise）扎根马来西亚森美兰波德申朱湖区三十余年，专业制造 8尺至24尺手工大型龙香（Giant Dragon Joss Stick）、LED亮灯龙香、桃香、大二伯爷香、龙凤喷水香与庙用小香批发，支援天公诞、九皇爷诞及全马庙宇订制。',
         },
-        { name: 'theme-color', content: '#241815' },
-        { name: 'color-scheme', content: 'light' },
+        { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#f7efe2' },
+        { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#0c0605' },
+        { name: 'color-scheme', content: 'light dark' },
       ],
       link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         { rel: 'preload', as: 'image', href: '/images/hero-led-night-v30.webp', fetchpriority: 'high' },
         { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
         { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
